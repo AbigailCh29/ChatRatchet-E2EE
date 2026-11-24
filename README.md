@@ -1,76 +1,57 @@
-# ChatRatchet — Mensajería instantánea E2EE
+# ChatRatchet — RAD Studio 11.3 Alexandria / C++Builder
 
-**ELC107 · Criptografía y Seguridad · Proyecto 2 · UAGRM / FICCT**
+**UAGRM · FICCT · ELC107 Criptografía y Seguridad · Proyecto 2**
 
-Prototipo académico de chat en C++17: dos clientes TCP, un servidor de retransmisión que no conoce las claves de sesión, cifrado autenticado AES-256-GCM y un Double Ratchet simplificado. Interfaz de consola, sin base de datos ni dependencia de servicios externos. No es una implementación interoperable con Signal ni un producto de seguridad de producción.
+Chat de dos participantes con cifrado extremo a extremo, AES-256-GCM y Double Ratchet simplificado. Esta edición incorpora dos aplicaciones gráficas Windows VCL, cliente y servidor, con formularios editables en el diseñador de C++Builder. Es un prototipo académico, no una implementación de Signal ni un producto auditado.
 
-## Instalación rápida
+## Instalación rápida (Windows 10/11 de 64 bits)
 
-**Windows 10/11:** instalar [MSYS2](https://www.msys2.org/), abrir **MSYS2 UCRT64** y ejecutar:
+1. Instalar RAD Studio 11.3 con C++Builder, Windows 64-bit y VCL. Instalar [MSYS2](https://www.msys2.org/) y abrir **UCRT64**.
+2. Ejecutar `pacman -Syu`, reiniciar UCRT64 si se solicita y repetir. Instalar herramientas:
 
 ```bash
-pacman -Syu
-# Si solicita cerrar la terminal, abrir UCRT64 nuevamente y repetir pacman -Syu.
 pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-python git
-cd /c/ruta/a/ChatRatchet
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-ctest --test-dir build --output-on-failure
 ```
 
-**Ubuntu/Debian:**
+3. Extraer el ZIP a una carpeta sencilla (p. ej. `C:\ChatRatchet_RADStudio`). En UCRT64:
 
 ```bash
-sudo apt update
-sudo apt install build-essential cmake ninja-build libboost-dev libssl-dev openssl python3 git
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-ctest --test-dir build --output-on-failure
+cd /c/ChatRatchet_RADStudio
+bash scripts/preparar_motor.sh
 ```
 
-Requiere OpenSSL 3.0+, Boost.Multiprecision (solo aritmética de enteros grandes) y C++17. Python y Bash son auxiliares para pruebas y certificados, no para el chat. No instalar paquetes con `pip`.
+4. En RAD Studio abrir `vcl/ChatRatchet.groupproj`, seleccionar Windows 64-bit / Debug y construir ambos proyectos. Si el IDE no abre el grupo, abrir los dos `.cbproj` individualmente. También existe `scripts/compilar_vcl.cmd` (desde RAD Studio Command Prompt).
+5. Ejecutar el EXE de `vcl/Servidor/Win64/Debug`, presionar Iniciar. Ejecutar dos instancias del EXE de `vcl/Cliente/Win64/Debug`, presionar Conectar, comparar y confirmar las huellas cruzadas por un canal de confianza. Enviar mensajes en ambas direcciones.
 
-## Ejecutar
+Leer **[MANUAL_DESPLIEGUE.md](MANUAL_DESPLIEGUE.md)** para detalles, PKI y pruebas.
 
-Abrir tres terminales en la carpeta del proyecto (UCRT64 en Windows). En Windows puede añadir `.exe` a los nombres.
+## Arquitectura y decisión de compilación
+
+- `vcl/Cliente/`: ventana cliente nativa VCL, formulario `.dfm`, C++Builder `.cbproj`.
+- `vcl/Servidor/`: ventana servidor nativa VCL, registro y modo de alteración controlada.
+- `vcl/Comun/Motor.hpp`: interfaz local mediante Win32 CreateProcess y tuberías stdin/stdout; sin shell, ventanas de consola ocultas.
+- `src/`: motor C++17 original (red TCP, criptografía, ratchet y PKI).
+- `runtime/`: ejecutables y DLL generados localmente por el script; no se distribuyen binarios.
+- `tests/`: pruebas del motor y comprobación estática de formularios.
+- `docs/`: anexo técnico, guía Git, pruebas y manual del motor de consola.
+
+El motor conserva GCC/MinGW UCRT64, CMake, Boost (aritmética multiprecisión) y OpenSSL 3 (AES-GCM, CSPRNG, borrado, lectura/verificación X.509); las ventanas VCL se compilan con BCC64. La separación de procesos evita intentar enlazar directamente bibliotecas C++ de compiladores con ABI diferente. **No es una compilación íntegra de todo el código con BCC64 ni un proyecto VCL autónomo sin motor.** Se necesita MSYS2 una vez para compilar el motor (o cada vez que se cambie `src/`). La lógica SHA-256, HMAC, HKDF, DH, Miller-Rabin, Schnorr, prueba RSA y Ratchet permanece en el código fuente C++.
+
+## Seguridad y pruebas
+
+- Cada extremo comprueba la identidad (huella cruzada o certificado CA/SAN) antes de habilitar el chat. La interfaz no ofrece auto-confianza de prueba.
+- El relay ve tramas cifradas y metadatos, no claves privadas de sesión ni texto plano. El texto visible en la interfaz reside en la memoria local del equipo.
+- Cada mensaje tiene clave derivada nueva; DH renueva secretos durante la sesión. La variante es simplificada y no admite mensajes desordenados/offline ni grupos.
+- El servidor permite alterar un tag AES-GCM una sola vez para comprobar el rechazo sin descifrado visible.
+- Repetición, manipulación, DH inválido y firmas incorrectas se prueban en el motor.
 
 ```bash
-# Terminal 1
-./build/servidor 5050
-# Terminal 2
-./build/cliente 127.0.0.1 5050
-# Terminal 3
-./build/cliente 127.0.0.1 5050
+python tests/validar_vcl.py
+ctest --test-dir build-ucrt --output-on-failure
 ```
 
-Intercambiar las huellas **MI HUELLA** por un canal confiable. Cada cliente introduce la huella completa del otro, no la suya. Esperar `CHAT LISTO` en ambos, escribir mensajes, usar `/salir` para finalizar. Reiniciar servidor para otra sesión.
+**Estado comprobado:** el motor se recompiló y las 4 suites pasaron en Linux. La estructura XML y eventos DFM se verificaron estáticamente. No se ejecutó RAD Studio ni Windows en el entorno de generación; por ello la compilación/ejecución VCL y el script Windows requieren validación local. No inventar capturas ni resultados. Ver `docs/RESULTADOS_RADSTUDIO.txt` y `docs/PRUEBAS_VCL.md`.
 
-Para mostrar PKI, certificados X.509, ataques controlados y red local, consultar **[MANUAL_DESPLIEGUE.md](MANUAL_DESPLIEGUE.md)**.
+## Entrega y Git
 
-## Organización del repositorio
-
-| Ruta | Función |
-|---|---|
-| `src/crypto.*` | SHA-256, HMAC, HKDF, Miller-Rabin, exponenciación, DH, Schnorr, AES-GCM |
-| `src/ratchet.*` | Handshake firmado, estado de sesión, cadenas simétricas y DH ratchet |
-| `src/pki.*` | Autenticación X.509 opcional y firma RSA del transcript |
-| `src/net.*` | TCP, sockets Windows/Linux y tramas con límite |
-| `src/server.cpp` | Relay de dos clientes, trazas cifradas, modo de manipulación de laboratorio |
-| `src/client.cpp` | Consola, autenticación, envío y recepción concurrentes |
-| `tests/` | Vectores, pruebas de protocolo, integración TCP, PKI y ataque controlado |
-| `scripts/generar_pki.sh` | CA y certificados de laboratorio locales |
-| `docs/BASE_TECNICA.md` | Diagramas, matemáticas, trazabilidad, referencias para el informe |
-| `docs/RESULTADOS_PRUEBAS.txt` | Salida real de CTest; tiempos y evidencias reproducibles |
-| `docs/GUIA_GIT.md` | Publicación y commits reales de los integrantes |
-
-## Restricción de bibliotecas
-
-La lógica principal SHA-256, HMAC, HKDF, Miller-Rabin, DH, firma Schnorr, firma RSA del transcript y ratchet está escrita en C++. Boost proporciona operadores de enteros grandes; no se usa `powm`. OpenSSL se usa para AES-GCM, CSPRNG, limpieza de buffers, procesamiento/verificación de certificados X.509 y extracción de parámetros RSA. El script OpenSSL genera la CA y sus certificados; no implementa el ratchet ni los hashes principales. Si la docente exige también AES o toda la emisión X.509 desde cero, esta versión no satisface esa interpretación más estricta.
-
-## Seguridad y límites
-
-La autenticación por huellas requiere verificación externa real; la alternativa PKI exige una CA confiable y el nombre SAN esperado. Se renueva la clave de mensaje en cada envío; se renuevan claves DH al recibir una nueva pública remota. No se conserva historial ni claves saltadas. TCP ordenado, dos usuarios conectados simultáneamente, sin entrega offline, sin revocación ni protección completa de memoria. El código de aritmética propio no es de tiempo constante; no usar para conversaciones reales. El servidor observa IP, tamaño, tiempo y claves públicas, pero no recibe el secreto DH ni el contenido en claro de mensajes honestos. No se garantiza disponibilidad ante un servidor malicioso.
-
-## Estado de la entrega
-
-El proyecto se compiló y probó en Linux con GCC 14.2.0, OpenSSL 3.5.7 y Boost 1.83. Windows cuenta con una ruta de compilación prevista mediante Winsock/UCRT64, pero no se ejecutó en Windows en esta entrega. No hay binarios Windows, repositorio remoto ni commits atribuibles a los estudiantes todavía. Seguir `docs/GUIA_GIT.md` y probar localmente antes de presentar.
+El ZIP incluye fuente y documentación, repositorio local y guía de publicación. GitHub/GitLab remoto y commits reales de los dos integrantes están pendientes; ver `docs/GUIA_GIT.md`. El informe APA y video no se incluyen (se proporciona anexo técnico). La configuración de prueba usa claves efímeras y certificados demo; nunca subir archivos privados.

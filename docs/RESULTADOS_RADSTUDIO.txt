@@ -1,0 +1,25 @@
+VALIDACION REAL DE LA EDICION RAD STUDIO
+Motor C++ compilado de nuevo en Linux. RAD Studio/Windows no disponibles.
+g++ (Debian 14.2.0-19) 14.2.0
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+
+Internal ctest changing into directory: /tmp/chat-rad-core
+Test project /tmp/chat-rad-core
+    Start 1: criptografia
+1/4 Test #1: criptografia .....................   Passed    1.08 sec
+    Start 2: integracion
+2/4 Test #2: integracion ......................   Passed    1.15 sec
+    Start 3: manipulacion_tcp
+3/4 Test #3: manipulacion_tcp .................   Passed    1.19 sec
+    Start 4: pki_x509
+4/4 Test #4: pki_x509 .........................   Passed    2.59 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   6.02 sec
+
+OK Cliente: XML, rutas, componentes y manejadores DFM declarados.
+OK Servidor: XML, rutas, componentes y manejadores DFM declarados.
+OK grupo: archivos referenciados presentes. No sustituye compilacion VCL.
+
+Pendientes: compilacion BCC64, ejecucion VCL, script UCRT64 y pruebas Windows. Ver PRUEBAS_VCL.md.

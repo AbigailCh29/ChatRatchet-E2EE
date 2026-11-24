@@ -1,176 +1,109 @@
-# Manual de despliegue y usuario — ChatRatchet
+# Manual de despliegue y usuario — ChatRatchet RAD Studio 11.3
 
-**Asignatura:** ELC107 Criptografía y Seguridad | **Versión:** 1.0 académica
+**ELC107 · Proyecto 2 · UAGRM / FICCT**  
+Edición VCL, Windows de 64 bits. Prototipo académico.
 
-## 1. Qué se instala
+## 1. Requisitos previos
 
-Un servidor TCP intermediario y dos clientes de consola C++17. El servidor no requiere certificados, no descifra mensajes y no guarda conversaciones. Cada cliente mantiene sus claves y estado ratchet durante la sesión. Se recomienda Windows 10/11 de 64 bits con MSYS2 UCRT64 o Ubuntu/Debian con OpenSSL 3. Se necesita conexión a Internet solo para instalar dependencias y publicar Git.
+- Windows 10/11 x64, RAD Studio 11.3 Alexandria con C++Builder, VCL y plataforma Windows 64-bit (BCC64). Comprobar en Tools > Manage Platforms que C++ y Win64 estén instalados. No se requiere Delphi como lenguaje del proyecto.
+- MSYS2 UCRT64 para compilar el motor C++17, CMake, Ninja, Boost y OpenSSL 3. Ambas interfaces son C++ VCL nativo; el núcleo separado sigue siendo C++ GCC/MinGW.
+- Para pruebas: Python 3, Git, Bash y CLI OpenSSL. Red TCP local (puerto 5050 por defecto). No se necesita Internet para conversar después de instalar dependencias.
+- Usar una ruta sin caracteres especiales ni tildes para este laboratorio, especialmente los certificados: el motor recibe rutas a través de argumentos estrechos `char**`. No usar secretos reales.
 
-## 2. Windows — instalación desde cero
+## 2. Instalar y compilar el motor
 
-1. Extraer el ZIP en una carpeta corta, por ejemplo `C:\Proyectos\ChatRatchet`. Debe verse `CMakeLists.txt` y `src` directamente dentro de esa carpeta.
-2. Instalar MSYS2 desde https://www.msys2.org/ (ruta recomendada `C:\msys64`). Abrir **MSYS2 UCRT64**, no MSYS ni MINGW64.
+1. Descomprimir el ZIP en `C:\ChatRatchet_RADStudio` (ajustar la ruta si se utiliza otra). No abrirlo dentro del ZIP.
+2. Instalar MSYS2 desde https://www.msys2.org/. Abrir **MSYS2 UCRT64** (no MSYS ni MINGW64).
 3. Actualizar paquetes:
 
 ```bash
 pacman -Syu
 ```
 
-Si solicita cerrar la terminal, hacerlo, volver a abrir UCRT64 y repetir el comando. Luego instalar:
+Si pide cerrar la ventana, abrir UCRT64 de nuevo y repetir. Instalar:
 
 ```bash
 pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-python git
 ```
 
-4. Comprobar herramientas:
+4. Ejecutar desde UCRT64:
 
 ```bash
-g++ --version
-cmake --version
-openssl version
-python --version
-git --version
+cd /c/ChatRatchet_RADStudio
+bash scripts/preparar_motor.sh
 ```
 
-5. Ir a la carpeta y compilar:
+El script compila `cliente.exe`, `servidor.exe`, `pruebas.exe`, ejecuta CTest y copia los dos motores y DLL a `runtime/`. Revisar el resultado de las pruebas. Si aparece un error, conservar la salida completa y resolverlo antes de ejecutar las ventanas. No copiar DLL de sitios desconocidos. Si Windows informa que falta una DLL, verificar dependencias con `ldd runtime/cliente.exe` desde UCRT64 y copiar las DLL requeridas desde `/ucrt64/bin` a `runtime/`.
 
-```bash
-cd /c/Proyectos/ChatRatchet
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
+## 3. Abrir y compilar las interfaces en RAD Studio 11.3
 
-Cambiar la ruta según donde se extrajo. Los ejecutables deberían quedar como `build/servidor.exe`, `build/cliente.exe` y `build/pruebas.exe`. Mantener abierta la terminal UCRT64 para que Windows encuentre las DLL de OpenSSL y GCC.
+1. Abrir RAD Studio. File > Open Project (Ctrl+O) y seleccionar `vcl/ChatRatchet.groupproj`.
+2. En Project Manager expandir Servidor y Cliente. Para cada uno seleccionar Target Platforms > Windows 64-bit, y configuración Debug. Si el grupo no se abre, usar `vcl/Servidor/Servidor.cbproj` y `vcl/Cliente/Cliente.cbproj` por separado. Los proyectos XML se suministran como configuración inicial, no como archivos exportados de una ejecución real del IDE.
+3. En Project Manager abrir `UnitServidor.cpp` o `UnitCliente.cpp`; F12 alterna diseñador de formularios y código. Los `.dfm` contienen controles VCL reales, no imágenes. No renombrar controles sin actualizar código y eventos.
+4. Ejecutar Project > Build (o clic derecho en cada proyecto > Build). Se espera encontrar los EXE de las ventanas en `vcl/Servidor/Win64/Debug/Servidor.exe` y `vcl/Cliente/Win64/Debug/Cliente.exe`; si el IDE usa otra salida, revisar Project > Options > C++ > Output / Final output directory o buscar los EXE bajo `vcl`.
+5. Alternativa de compilación: abrir RAD Studio Command Prompt y ejecutar `scripts\compilar_vcl.cmd` desde la raíz. El script llama MSBuild para ambos proyectos, Win64 / Debug.
+6. Si hay incompatibilidad del formato de proyecto, conservar la fuente: crear en RAD Studio dos proyectos nuevos **C++Builder > VCL Forms Application**, guardarlos en `vcl/Servidor` y `vcl/Cliente` (en una copia de trabajo), retirar la Unit1 inicial, agregar mediante Project > Add to Project las unidades existentes `UnitServidor.cpp` / `UnitCliente.cpp` con sus `.h` y `.dfm`; usar el archivo principal `Servidor.cpp` / `Cliente.cpp` correspondiente, con `USEFORM` y `Application->CreateForm`, y guardar el `.cbproj` generado. Comprobar Win64 y que el formulario principal sea FormServidor o FormCliente. Mantener el directorio `vcl/Comun` para los includes relativos.
 
-### VS Code (opcional)
+No se ha ejecutado el compilador propietario BCC64 en el entorno de elaboración. Estos pasos deben verificarse en el equipo con la instalación 11.3.
 
-Instalar Visual Studio Code y la extensión oficial C/C++ de Microsoft. Abrir la carpeta raíz (Archivo > Abrir carpeta). Se pueden editar los fuentes en VS Code y ejecutar los comandos en terminales UCRT64 externas. No utilizar el botón Run Code sobre un único archivo: el proyecto necesita compilar varios módulos y enlazar OpenSSL/Winsock. Si el comando `code .` funciona desde UCRT64, puede abrir la carpeta directamente.
+## 4. Primera conversación — autenticación por huellas
 
-## 3. Linux — instalación alternativa
+1. Ejecutar **la ventana VCL Servidor** (no el motor de consola del mismo nombre). Debe detectar `runtime/servidor.exe`; si no, Examinar y elegirlo. IP de escucha `127.0.0.1`, puerto `5050`; dejar desmarcada la demo de manipulación. Pulsar Iniciar. El registro debe indicar `SERVIDOR LISTO`.
+2. Abrir dos instancias de **la ventana VCL Cliente** (desde el Explorador, no hace falta abrir el IDE dos veces). Examinar `runtime/cliente.exe` si no se encuentra automáticamente. IP `127.0.0.1`, puerto `5050`, PKI desmarcado. Pulsar Conectar en ambas.
+3. Tras el intercambio se mostrarán las huellas SHA-256 local y remota y la validación de la firma. En A, comparar la huella remota con la huella propia de B; en B, comparar con la propia de A. En dos equipos, hacerlo mediante un canal independiente confiable. Solo si coinciden, copiar la huella propia del otro equipo al campo Huella verificada y pulsar Confirmar identidad, en ambos clientes.
+4. Esperar `CHAT LISTO` / `E2EE autenticado`. Escribir `Hola, prueba A` y Enviar en A. Ver el texto en B, y responder desde B. La conversación aparece en cada cliente; en el servidor solo se registran tramas hexadecimales y metadatos. El panel de eventos muestra tamaño, validación y el identificador público de DH.
+5. Enviar varios mensajes seguidos y alternar interlocutores para observar la cadena por mensaje y rotación DH. El botón Enviar queda temporalmente deshabilitado hasta que el motor confirma el envío local (no es confirmación de entrega remota). Máximo 4096 bytes UTF-8 por mensaje, una sola línea.
+6. Pulsar Desconectar. El cierre de un cliente finaliza la sesión para ambos; volver a iniciar el servidor y conectar los dos clientes para otra sesión. La ventana no almacena conversaciones en disco. Los textos del historial quedan en memoria local hasta limpiar la vista o cerrar la aplicación; no garantiza borrado seguro total.
 
-En Ubuntu 22.04/24.04 o Debian con OpenSSL 3 y Boost:
+## 5. Dos computadoras
 
-```bash
-sudo apt update
-sudo apt install build-essential cmake ninja-build libboost-dev libssl-dev openssl python3 git
-cd ~/Proyectos/ChatRatchet
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
+En una red privada controlada, consultar `ipconfig` en el equipo servidor. Configurar IP de escucha con la IPv4 LAN del equipo (o `0.0.0.0` solo dentro del laboratorio y con firewall restringido). Usar esa IPv4 en ambos clientes, puerto 5050. Autorizar el motor servidor en el firewall solo para la red privada y el puerto correspondiente. No desactivar el firewall ni abrir el puerto a Internet. Comprobar conexión con `Test-NetConnection IP_DEL_SERVIDOR -Port 5050` en PowerShell antes de iniciar la sesión (esta prueba abre una conexión TCP; reiniciar el servidor después, pues acepta dos clientes por sesión).
 
-En adelante, los comandos son iguales en UCRT64 y Linux. Windows acepta también `./build/cliente.exe` en lugar de `./build/cliente`.
+## 6. Autenticación por certificados X.509
 
-## 4. Ejecutar chat con huellas (tres terminales)
-
-Abrir tres terminales en la carpeta del proyecto. En la primera:
-
-```bash
-./build/servidor 5050
-```
-
-Debe aparecer `SERVIDOR LISTO (esperando 2 clientes)`. En la segunda:
-
-```bash
-./build/cliente 127.0.0.1 5050
-```
-
-En la tercera, ejecutar exactamente el mismo comando. El primer cliente será A, el segundo B.
-
-Cada cliente muestra su huella SHA-256 de 64 caracteres y la huella recibida. Comparar **MI HUELLA** de A con **HUELLA REMOTA** de B y viceversa. Hacer la comparación cara a cara o por un canal externo autenticado. A escribe la huella de B y B la de A. No copiar ciegamente la huella que el servidor retransmite. Si no coincide, cerrar la sesión: puede tratarse de un intermediario.
-
-Cuando ambos indiquen `CHAT LISTO`, enviar `Hola, este es un mensaje privado` desde A. Verificar que B muestre `[RECIBIDO]` y la terminal del servidor muestre una trama `CIFRADO` con bytes hexadecimales, no el texto original. Enviar otro mensaje de A y luego responder desde B. Las trazas `DH local=` y `[RATCHET local]` muestran identificadores públicos abreviados (no son claves privadas).
-
-Para salir, escribir `/salir` en cualquiera de los clientes. El servidor finaliza la sesión y el otro cliente indica que se presione Enter. Para iniciar otra conversación, reiniciar los tres procesos. Las huellas del modo manual cambian por sesión.
-
-## 5. Certificados X.509 (demostración recomendada)
-
-Ejecutar una sola vez desde la carpeta raíz:
+Generar certificados de laboratorio en UCRT64, desde la raíz:
 
 ```bash
 bash scripts/generar_pki.sh
 ```
 
-Se crea `pki_demo/` con CA local, certificados y llaves RSA de Alice y Bob. Caducan en 30 días; no se incluyen llaves privadas en la entrega. No distribuir `ca.key` ni las llaves privadas de usuarios. En dos equipos, compartir `ca.crt` por un canal seguro y entregar solo el certificado y la llave de cada persona. Esta CA es únicamente de laboratorio.
+Se crea `pki_demo/` con CA, certificados y claves RSA de `alice` y `bob`. No reutilizar claves demo fuera del laboratorio ni subirlas a Git. Distribuir a cada participante únicamente su propia clave privada, su certificado y el certificado CA confiable. Guardar `ca.key` de forma privada. Los certificados tienen vigencia corta.
 
-Servidor:
+En ambos clientes seleccionar **Autenticacion PKI X.509** antes de conectar. En A, elegir `ca.crt`, `alice.crt`, `alice.key`, nombre remoto `bob`. En B, elegir `ca.crt`, `bob.crt`, `bob.key`, nombre remoto `alice`. Conectar ambos. Debe aparecer `PKI X509: VALIDA` y `CHAT LISTO` sin confirmación manual. Una CA no confiable, SAN incorrecto o prueba de posesión alterada debe rechazar la sesión. La firma Schnorr del intercambio sigue comprobándose.
 
-```bash
-./build/servidor 5050
-```
+## 7. Pruebas para la defensa y el informe
 
-Cliente Alice:
+### Pruebas automáticas del motor
 
 ```bash
-./build/cliente 127.0.0.1 5050 --pki pki_demo/ca.crt pki_demo/alice.crt pki_demo/alice.key bob
+ctest --test-dir build-ucrt --output-on-failure
+python tests/validar_vcl.py
 ```
 
-Cliente Bob:
+La segunda es solo una comprobación estática de archivos y eventos, no compila VCL. Para resultados detallados, `ctest --test-dir build-ucrt -V > mis_resultados.txt`. Ejecutar también `./build-ucrt/pruebas.exe` para ver vectores y tiempos. Los resultados obtenidos en Linux se guardan en `docs/RESULTADOS_RADSTUDIO.txt` y los anteriores en `docs/RESULTADOS_PRUEBAS.txt`.
 
-```bash
-./build/cliente 127.0.0.1 5050 --pki pki_demo/ca.crt pki_demo/bob.crt pki_demo/bob.key alice
-```
+### Prueba de manipulación controlada
 
-Ambos deben mostrar `PKI X509: VALIDA` y `CHAT LISTO`. El último argumento es el nombre SAN exacto esperado del otro usuario. Si el último argumento de Alice es `intruso` en lugar de `bob`, se rechaza la conexión aunque el certificado de Bob tenga firma válida de la CA. La firma RSA del transcript vincula el certificado y la clave DH efímera; Schnorr valida cada HELLO. No mezclar un cliente en modo PKI con uno manual.
+Desconectar ambos clientes, detener el servidor, activar **DEMO: modificar etiqueta AES-GCM del primer mensaje** e iniciar. Conectar y autenticar ambos clientes. Enviar un mensaje desde A. El servidor muestra `[DEMO] Tag manipulado`; B debe mostrar `[RECHAZADO] AES-GCM: etiqueta incorrecta` y no presentar el mensaje recibido. Se cierra la sesión. Desactivar la demo para volver a usar el chat normal.
 
-El parámetro `--demo-auto-trust` existe solo para experimentos sin autenticación de identidad; no usar en una defensa de seguridad ni en una red real.
+### Evidencias de interfaz
 
-## 6. Ejecutar en dos computadoras de una LAN
-
-1. Ambas deben estar en la misma red de laboratorio. Compilar en cada una.
-2. En la computadora servidor, consultar `ipconfig` (Windows) o `ip -4 addr` (Linux). Elegir la IPv4 de la red privada, por ejemplo `192.168.1.20` (ejemplo, no IP fija).
-3. Abrir el servidor así:
-
-```bash
-./build/servidor 5050 0.0.0.0
-```
-
-4. Autorizar el puerto TCP 5050 únicamente en red privada desde el firewall del equipo servidor, si es necesario. No desactivar el firewall ni exponer a Internet.
-5. Ambos clientes ejecutan el comando con la IP real del servidor en lugar de 127.0.0.1. Se puede usar un cliente en el equipo servidor y el otro en otra PC. Verificar identidad por huellas o PKI como antes.
-
-## 7. Pruebas de verificación
-
-```bash
-ctest --test-dir build --output-on-failure
-./build/pruebas
-ctest --test-dir build -V
-```
-
-CTest debe listar `criptografia`, `integracion`, `manipulacion_tcp` y `pki_x509` si Python, Bash y openssl CLI están disponibles. Las pruebas generan certificados temporales y no requieren configurar una red externa. El último comando incluye trazas y tiempos. Para guardar sus propios resultados:
-
-```bash
-ctest --test-dir build -V | tee mis_resultados.txt
-```
-
-Prueba manual de modificación (solo laboratorio propio): iniciar servidor en modo especial:
-
-```bash
-./build/servidor 5050 127.0.0.1 --demo-tamper
-```
-
-Conectar ambos clientes de forma normal, confirmar huellas, enviar el primer mensaje. El relay modifica un bit de la etiqueta GCM. Debe mostrar `[DEMO] Tag manipulado`; el receptor muestra `[RECHAZADO] AES-GCM: etiqueta incorrecta` y no presenta el contenido. La conexión termina. Reiniciar con servidor normal para volver al chat.
-
-Para probar replay, ejecutar `./build/pruebas` y observar `replay rechazado` y `replay de epoca antigua`. No se guarda la clave de mensaje anterior, y los paquetes con contador inesperado son rechazados.
+Seguir `docs/PRUEBAS_VCL.md`, registrar fecha, versión del compilador, resultado, capturas propias y problemas. En el informe no afirmar que la VCL fue probada antes de completar las pruebas en Windows.
 
 ## 8. Solución de problemas
 
-| Mensaje | Qué comprobar |
+| Problema | Solución |
 |---|---|
-| `g++: command not found` | Abrir UCRT64 y completar la instalación de paquetes. |
-| `Could NOT find OpenSSL/Boost` | Instalar dependencias de UCRT64, no las de otra arquitectura; borrar solo carpeta `build` y recompilar. |
-| Falta DLL en Windows | Ejecutar en UCRT64, no en CMD sin PATH de dependencias. |
-| `no se pudo escuchar` | Cerrar otro servidor o elegir puerto 5051 en los tres procesos. |
-| `no se pudo conectar` | Iniciar servidor primero, verificar IP y puerto. Para LAN, revisar firewall. |
-| Espera al otro cliente | El chat requiere dos conexiones. Abrir segunda instancia de cliente. |
-| `identidad no confirmada` | Verificar la huella remota por un canal confiable; reiniciar los tres procesos. |
-| Certificado no confiable/vencido | Usar CA correcta, comprobar fecha y renovar certificados de laboratorio. |
-| PKI espera indefinidamente | Ambos clientes deben usar el mismo modo. Cerrar procesos y reiniciar. |
-| `etiqueta incorrecta` | Mensaje alterado o sesión inconsistente: se cierra por seguridad. |
-| Solo aparecen 1–3 pruebas | Comprobar Python, Bash y openssl CLI, volver a ejecutar CMake. |
+| Motor no encontrado | Ejecutar script UCRT64 y seleccionar el EXE dentro de `runtime`, no el EXE VCL. |
+| Falta libcrypto o libstdc++ | Revisar `runtime` y ejecutar `ldd` desde UCRT64; copiar solo DLL oficiales de la instalación. |
+| No aparece Windows 64-bit | Instalar/activar plataforma C++ Windows 64-bit en RAD Studio. |
+| Error de `.cbproj` o de diseñador | Abrir proyecto individual, revisar rutas y aplicar el procedimiento de recreación en el apartado 3; guardar errores reales. |
+| Puerto ocupado | Cerrar motores anteriores o cambiar a otro puerto igual en los tres programas. |
+| Conexión pendiente | Iniciar servidor antes de los dos clientes; se requieren exactamente dos. |
+| Enviar deshabilitado | Esperar CHAT LISTO, confirmar identidad en ambas ventanas o completar PKI. |
+| Huella no coincide | No aceptar; verificar independientemente y reiniciar si es necesario. |
+| La sesión termina | Revisar eventos del cliente y servidor. Cada sesión es de dos clientes; reiniciar servidor para otra. |
 
-## 9. Preparación de defensa
+## 9. Repositorio y seguridad
 
-Mostrar en vivo: instalación/compilación, clientes autenticados, mensajes en ambos sentidos, ciphertext en servidor, dos mensajes seguidos y una respuesta que activa DH ratchet, rechazo de tag alterado, certificado incorrecto y pruebas unitarias. Tomar capturas propias; los registros incluidos son resultados reales de la ejecución de referencia en Linux, no capturas de Windows. No mostrar llaves privadas ni secretos de la sesión.
-
-## 10. Repositorio
-
-Consultar `docs/GUIA_GIT.md`. Subir código y documentación, nunca carpetas de compilación o claves privadas. Compartir con docente la URL real y verificar permisos. El proyecto no contiene el informe académico completo ni un video: esos elementos quedan a cargo de los integrantes.
+Ver `docs/GUIA_GIT.md` para publicar y hacer contribuciones reales de los integrantes. No incluir binarios, datos sensibles ni llaves privadas. El proyecto es demostrativo; no es un sustituto de protocolos auditados. OpenSSL se usa como apoyo para AES-GCM, RNG, borrado y PKI; la lógica matemática principal está en `src`. El manual original de consola se conserva en `docs/MANUAL_MOTOR_CONSOLA.md` como alternativa de diagnóstico.

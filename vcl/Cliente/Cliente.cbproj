@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+ <PropertyGroup>
+  <ProjectGuid>{487285D3-F5DF-4F52-943A-6CE7A803B177}</ProjectGuid><ProjectVersion>19.4</ProjectVersion><MainSource>Cliente.cpp</MainSource>
+  <Config Condition="'$(Config)'==''">Debug</Config><Base>True</Base><AppType>Application</AppType><FrameworkType>VCL</FrameworkType>
+  <Platform Condition="'$(Platform)'==''">Win64</Platform><TargetedPlatforms>3</TargetedPlatforms>
+ </PropertyGroup>
+ <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''"><Base>true</Base></PropertyGroup>
+ <PropertyGroup Condition="'$(Platform)'=='Win64' and '$(Base)'=='true'"><Base_Win64>true</Base_Win64><CfgParent>Base</CfgParent></PropertyGroup>
+ <PropertyGroup Condition="'$(Platform)'=='Win32' and '$(Base)'=='true'"><Base_Win32>true</Base_Win32><CfgParent>Base</CfgParent></PropertyGroup>
+ <PropertyGroup Condition="'$(Config)'=='Debug'"><Cfg_1>true</Cfg_1><CfgParent>Base</CfgParent></PropertyGroup>
+ <PropertyGroup Condition="'$(Config)'=='Release'"><Cfg_2>true</Cfg_2><CfgParent>Base</CfgParent></PropertyGroup>
+ <PropertyGroup Condition="'$(Base)'!=''">
+  <SanitizedProjectName>Cliente</SanitizedProjectName><OutputExt>exe</OutputExt><ProjectType>CppVCLApplication</ProjectType>
+  <DCC_Namespace>Vcl;System;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace><DCC_CBuilderOutput>JPHNE</DCC_CBuilderOutput>
+  <UsePackages>false</UsePackages><DynamicRTL>false</DynamicRTL><Multithreaded>true</Multithreaded>
+  <LinkPackageStatics>rtl.lib;vcl.lib</LinkPackageStatics><AllPackageLibs>rtl.lib;vcl.lib</AllPackageLibs>
+  <IncludePath>$(BDS)\include;$(BDS)\include\windows\vcl;$(IncludePath)</IncludePath>
+  <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File><AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
+  <FinalOutputDir>.\$(Platform)\$(Config)</FinalOutputDir><IntermediateOutputDir>.\$(Platform)\$(Config)</IntermediateOutputDir>
+ </PropertyGroup>
+ <PropertyGroup Condition="'$(Cfg_1)'!=''"><Defines>_DEBUG;$(Defines)</Defines><BCC_DebugLineNumbers>true</BCC_DebugLineNumbers><BCC_SourceDebuggingOn>true</BCC_SourceDebuggingOn><ILINK_FullDebugInfo>true</ILINK_FullDebugInfo></PropertyGroup>
+ <PropertyGroup Condition="'$(Cfg_2)'!=''"><Defines>NDEBUG;$(Defines)</Defines></PropertyGroup>
+ <ItemGroup>
+  <CppCompile Include="Cliente.cpp"><BuildOrder>0</BuildOrder></CppCompile>
+  <CppCompile Include="UnitCliente.cpp"><Form>FormCliente</Form><DependentOn>UnitCliente.h</DependentOn><BuildOrder>1</BuildOrder></CppCompile>
+  <FormResources Include="UnitCliente.dfm"/><None Include="..\Comun\Motor.hpp"/>
+  <BuildConfiguration Include="Base"><Key>Base</Key></BuildConfiguration><BuildConfiguration Include="Debug"><Key>Cfg_1</Key><CfgParent>Base</CfgParent></BuildConfiguration><BuildConfiguration Include="Release"><Key>Cfg_2</Key><CfgParent>Base</CfgParent></BuildConfiguration>
+ </ItemGroup>
+ <Import Condition="Exists('$(BDS)\Bin\CodeGear.Cpp.Targets')" Project="$(BDS)\Bin\CodeGear.Cpp.Targets"/>
+ <ProjectExtensions><Borland.Personality>CPlusPlusBuilder.Personality.12</Borland.Personality><Borland.ProjectType>CppVCLApplication</Borland.ProjectType><BorlandProject><CPlusPlusBuilder.Personality><Source><Source Name="MainSource">Cliente.cpp</Source></Source></CPlusPlusBuilder.Personality><Platforms><Platform value="Win32">True</Platform><Platform value="Win64">True</Platform></Platforms></BorlandProject><ProjectFileVersion>12</ProjectFileVersion></ProjectExtensions>
+</Project>

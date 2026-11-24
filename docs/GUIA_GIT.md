@@ -1,6 +1,6 @@
 # Punto 3 — Repositorio Git y publicación
 
-La carpeta incluye un repositorio Git local con un commit inicial identificado como base generada. No existe todavía repositorio remoto ni historial real de los dos integrantes. No modificar autorías retroactivamente ni hacer commits ficticios. El objetivo es que ambos colaboren realmente, entiendan el código, prueben y documenten sus aportes.
+La carpeta incluye un repositorio Git local con commits de base generada y adaptación VCL, sin atribuirlos a los estudiantes. No existe todavía repositorio remoto ni historial real de los dos integrantes. No modificar autorías retroactivamente ni hacer commits ficticios. El objetivo es que ambos colaboren realmente, entiendan el código, prueben y documenten sus aportes.
 
 1. Entrar a la carpeta raíz en UCRT64 o Git Bash y revisar:
 
@@ -75,3 +75,5 @@ git remote -v
 ```
 
 En GitHub comprobar `README.md`, `/src`, `MANUAL_DESPLIEGUE.md`, pruebas, historial y nombres de ambos. En el PDF de enlaces de entrega colocar URL verdadera del repositorio; no usar URL de ejemplo. Si es privado, verificar acceso de la docente antes de entregar.
+
+Para los aportes a la interfaz añadir `vcl/`, scripts y pruebas de aceptación a los commits reales. No subir `runtime/`, salidas Win64 ni claves.

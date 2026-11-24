@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+ <PropertyGroup><ProjectGuid>{1B524BC5-EC7B-4E3C-A27A-FFFBF00DEBCA}</ProjectGuid></PropertyGroup>
+ <ItemGroup><Projects Include="Servidor\Servidor.cbproj"><Dependencies/></Projects><Projects Include="Cliente\Cliente.cbproj"><Dependencies/></Projects></ItemGroup>
+ <ProjectExtensions><Borland.Personality>Default.Personality.12</Borland.Personality><Borland.ProjectType/><BorlandProject><Default.Personality/></BorlandProject></ProjectExtensions>
+ <Target Name="Servidor"><MSBuild Projects="Servidor\Servidor.cbproj"/></Target><Target Name="Servidor:Clean"><MSBuild Projects="Servidor\Servidor.cbproj" Targets="Clean"/></Target><Target Name="Servidor:Make"><MSBuild Projects="Servidor\Servidor.cbproj" Targets="Make"/></Target>
+ <Target Name="Cliente"><MSBuild Projects="Cliente\Cliente.cbproj"/></Target><Target Name="Cliente:Clean"><MSBuild Projects="Cliente\Cliente.cbproj" Targets="Clean"/></Target><Target Name="Cliente:Make"><MSBuild Projects="Cliente\Cliente.cbproj" Targets="Make"/></Target>
+ <Target Name="Build"><CallTarget Targets="Servidor;Cliente"/></Target><Target Name="Clean"><CallTarget Targets="Servidor:Clean;Cliente:Clean"/></Target><Target Name="Make"><CallTarget Targets="Servidor:Make;Cliente:Make"/></Target>
+ <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>

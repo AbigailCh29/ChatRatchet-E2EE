@@ -10,12 +10,12 @@ Un servidor de chat convencional puede leer mensajes si el cifrado termina en é
 
 ```mermaid
 flowchart LR
-  A[Cliente A: consola] --> RA[Ratchet A / claves privadas]
+  A[Cliente A: VCL + motor] --> RA[Ratchet A / claves privadas]
   RA --> EA[AES-256-GCM]
   EA <-->|TCP: tramas públicas o cifradas| S[Servidor relay sin claves]
   S <-->|TCP: tramas públicas o cifradas| EB[AES-256-GCM]
   EB --> RB[Ratchet B / claves privadas]
-  RB --> B[Cliente B: consola]
+  RB --> B[Cliente B: VCL + motor]
   CA[CA local / huella externa] -. autentica .-> RA
   CA -. autentica .-> RB
 ```
@@ -181,3 +181,19 @@ Schnorr, C. P. (1991). Efficient signature generation by smart cards. *Journal o
 OpenSSL Project. (s. f.). *OpenSSL documentation*. https://docs.openssl.org/
 
 MSYS2. (s. f.). *Using CMake in MSYS2*. https://www.msys2.org/docs/cmake/
+
+
+## Anexo de arquitectura VCL (RAD Studio 11.3)
+
+La interfaz C++Builder controla el motor C++17 mediante tuberías locales Win32, con entrada de texto y lectura de eventos. Las claves privadas y el Ratchet residen en el proceso cliente; la interfaz contiene texto claro local, no añade un nuevo cifrado. El servidor VCL controla únicamente el relay. Los ejecutables se compilan por separado para no mezclar ABI de GCC y BCC64.
+
+```mermaid
+flowchart LR
+  VA[Ventana VCL A] <-->|IPC local| A[Motor cliente A]
+  A <-->|TCP cifrado| S[Motor servidor]
+  S <-->|TCP cifrado| B[Motor cliente B]
+  B <-->|IPC local| VB[Ventana VCL B]
+  VS[Ventana VCL servidor] <-->|IPC local| S
+```
+
+Se volvieron a ejecutar las suites de núcleo en Linux; la compilación y pruebas VCL en Windows están pendientes. Ver RESULTADOS_RADSTUDIO.txt y PRUEBAS_VCL.md. No confundir verificación estática de los formularios con ejecución. La interfaz local no está diseñada para proteger contra malware con acceso al equipo, y el cierre forzado puede impedir la limpieza de memoria explícita.
