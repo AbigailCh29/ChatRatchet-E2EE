@@ -1,0 +1,180 @@
+Internal ctest changing into directory: /mnt/data/ChatRatchet/build
+UpdateCTestConfiguration  from :/mnt/data/ChatRatchet/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/mnt/data/ChatRatchet/build/DartConfiguration.tcl
+Test project /mnt/data/ChatRatchet/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: criptografia
+
+1: Test command: /mnt/data/ChatRatchet/build/pruebas
+1: Working Directory: /mnt/data/ChatRatchet/build
+1: Test timeout computed to be: 10000000
+1: OK: SHA-256 abc
+1: OK: SHA-256 vacio
+1: OK: HMAC RFC 4231 caso 1
+1: OK: HKDF RFC 5869 caso 1
+1: OK: AES-256-GCM vector conocido
+1: OK: exponenciacion modular
+1: OK: Miller-Rabin primos y compuestos
+1: OK: Miller-Rabin p y q MODP (16 rondas cada uno)
+1: Tiempo primalidad ms: 396.475
+1: OK: DH secreto compartido
+1: OK: DH rechaza clave 1
+1: OK: DH rechaza p-1
+1: OK: firma Schnorr valida
+1: OK: firma rechaza mensaje alterado
+1: OK: HELLO manipulado
+1: Tiempo inicializacion ms: 43.5829
+1: OK: envio inicial B antes de A
+1: OK: dos mensajes iguales, cifrados distintos
+1: OK: fuera de orden rechazado
+1: OK: tag alterado rechazado
+1: OK: nonce/AAD alterado rechazado
+1: OK: estado intacto tras manipulacion
+1: OK: rotacion DH en receptor
+1: OK: replay rechazado
+1: OK: cadena simetrica siguiente
+1: OK: respuesta y ratchet DH
+1: OK: segunda rotacion DH
+1: OK: replay de epoca antigua
+1: 100 mensajes de 1024 bytes, cifrar+descifrar ms: 2.84178
+1: 10 mensajes alternados (con DH) ms: 258.937
+1: OK: todos los casos unitarios
+1/4 Test #1: criptografia .....................   Passed    1.16 sec
+test 2
+    Start 2: integracion
+
+2: Test command: /opt/pyvenv/bin/python3 "/mnt/data/ChatRatchet/tests/integration.py" "/mnt/data/ChatRatchet/build/servidor" "/mnt/data/ChatRatchet/build/cliente"
+2: Working Directory: /mnt/data/ChatRatchet/build
+2: Test timeout computed to be: 60
+2: 
+2: SERVIDOR
+2: SERVIDOR LISTO (esperando 2 clientes)
+2: Cliente A conectado
+2: Cliente B conectado
+2: B -> A | 1026 bytes | CONTROL | hex=0101e2b3cbb91f295840bb3a3ad85ed17753643cb21e7cc7b38bed1e25bda42c
+2: A -> B | 1026 bytes | CONTROL | hex=01005484499974464eac5320ea7fa24e5bd2b0ebfc54ebee4814e93282f53516
+2: A -> B | 310 bytes | CIFRADO | hex=0577f550694ea199daa42f5d444b31b65180ac25f1b2a4e34b229729c196dff4
+2: A -> B | 310 bytes | CIFRADO | hex=7895fa5b664e6766b88a87435fe2cbfe202cdc2f3824eeffa911c1073e18f135
+2: B -> A | 312 bytes | CIFRADO | hex=90c45a83d046b3e067e033e2be5d22a3dec6968824046444f2ec94147259636e
+2: A -> B | 309 bytes | CIFRADO | hex=d14a3b24a344d0c42c948552260809b241d8d7b73fc579d286d3b1143ef4fc4c
+2: Sesion finalizada
+2: 
+2: CLIENTE A
+2: Conectado. Esperando al otro cliente...
+2: Firma del interlocutor: VALIDA
+2: MI HUELLA: 67ffd16713ecb28ba7d14f3fdff3e37190f0cab112b1e27136e92f0a084d1273
+2: HUELLA REMOTA: 2915c78b668b9d94364c24a0151f0fee38aaa2174bcc78465b432bfe491d8b6e
+2: Compare ambas huellas por un canal confiable. Escriba la huella remota confirmada (64 caracteres):
+2: CHAT LISTO. Escriba un mensaje o /salir
+2: [ENVIADO] 310 bytes | DH local=d9dd8f8280ed
+2: [ENVIADO] 310 bytes | DH local=d9dd8f8280ed
+2: [RECIBIDO] respuesta_privada_B_923
+2: [RATCHET local] aa31fdb90425
+2: [ENVIADO] 309 bytes | DH local=aa31fdb90425
+2: Conexion terminada. Presione Enter para salir.
+2: 
+2: CLIENTE B
+2: Conectado. Esperando al otro cliente...
+2: Firma del interlocutor: VALIDA
+2: MI HUELLA: 2915c78b668b9d94364c24a0151f0fee38aaa2174bcc78465b432bfe491d8b6e
+2: HUELLA REMOTA: 67ffd16713ecb28ba7d14f3fdff3e37190f0cab112b1e27136e92f0a084d1273
+2: Compare ambas huellas por un canal confiable. Escriba la huella remota confirmada (64 caracteres):
+2: CHAT LISTO. Escriba un mensaje o /salir
+2: [RECIBIDO] mensaje_secreto_A_921
+2: [RATCHET local] 89fe22e7135c
+2: [RECIBIDO] segundo_mensaje_A_922
+2: [RATCHET local] 89fe22e7135c
+2: [ENVIADO] 312 bytes | DH local=89fe22e7135c
+2: [RECIBIDO] tercer_mensaje_A_924
+2: [RATCHET local] 4feaae1bc85f
+2: Conexion terminada. Presione Enter para salir.
+2: 
+2: OK: TCP, firmas, huellas cruzadas, mensajes bidireccionales, servidor sin texto plano en log.
+2/4 Test #2: integracion ......................   Passed    1.22 sec
+test 3
+    Start 3: manipulacion_tcp
+
+3: Test command: /opt/pyvenv/bin/python3 "/mnt/data/ChatRatchet/tests/integration.py" "/mnt/data/ChatRatchet/build/servidor" "/mnt/data/ChatRatchet/build/cliente" "--tamper"
+3: Working Directory: /mnt/data/ChatRatchet/build
+3: Test timeout computed to be: 60
+3: OK: manipulacion del tag sobre TCP; receptor rechazo sin mostrar texto.
+3: SERVIDOR LISTO (esperando 2 clientes)
+3: Cliente A conectado
+3: Cliente B conectado
+3: B -> A | 1026 bytes | CONTROL | hex=01012a803872cc1ab6ec9b74c132bcf1a06b1ecaaa2f575515d198c77bd61b96
+3: A -> B | 1026 bytes | CONTROL | hex=01007d415c359f4da2724a80ab38230bdb5b9a009ca2e09a8ea8cd9e489ad78d
+3: [DEMO] Tag manipulado
+3: A -> B | 310 bytes | CIFRADO | hex=b66935040e1a44aba330dfa43a1f0e7b36aa2b3b44cf202b7a4adf404b265637
+3: Conectado. Esperando al otro cliente...
+3: Firma del interlocutor: VALIDA
+3: MI HUELLA: 6f81750a023e8ab2c49952c3715fe0a14e27d444a6c611213608a0ffe321f067
+3: HUELLA REMOTA: 4590e622f652f35182d3f411826fbc94787f8a74b1fbcf01ceb50add05915782
+3: Compare ambas huellas por un canal confiable. Escriba la huella remota confirmada (64 caracteres):
+3: CHAT LISTO. Escriba un mensaje o /salir
+3: [RECHAZADO] AES-GCM: etiqueta incorrecta
+3: Conexion terminada. Presione Enter para salir.
+3/4 Test #3: manipulacion_tcp .................   Passed    0.96 sec
+test 4
+    Start 4: pki_x509
+
+4: Test command: /opt/pyvenv/bin/python3 "/mnt/data/ChatRatchet/tests/pki_test.py" "/mnt/data/ChatRatchet/build/servidor" "/mnt/data/ChatRatchet/build/cliente"
+4: Working Directory: /mnt/data/ChatRatchet/build
+4: Test timeout computed to be: 90
+4: 
+4: SERVIDOR
+4: SERVIDOR LISTO (esperando 2 clientes)
+4: Cliente A conectado
+4: Cliente B conectado
+4: A -> B | 1026 bytes | CONTROL | hex=0100964ed28a98f74d63d375b8d28d5653ea59e75fd7e290dd401a20c6c8c9d0
+4: B -> A | 1026 bytes | CONTROL | hex=0101321a8afc471953d1c82faffa3edbf18e726b38a33532d594d4b76218902f
+4: B -> A | 1073 bytes | CONTROL | hex=03032e3082032a30820212a00302010202143033ea16a647be208950e0079715
+4: A -> B | 1077 bytes | CONTROL | hex=0303323082032e30820216a00302010202143033ea16a647be208950e0079715
+4: A -> B | 310 bytes | CIFRADO | hex=f0fd603fd5594f25c7f41eb76d13c48d1b304a37323f9e04c9829d5e2abb1790
+4: A -> B | 310 bytes | CIFRADO | hex=93ef17354bd8e39388a8deee75b27aa1ff1e3de6fac8006ec4c28b848491049f
+4: B -> A | 312 bytes | CIFRADO | hex=7d0598ecc32990126f8867df204c1607304d2487bd7c5e6b687856bb9089bdcc
+4: A -> B | 309 bytes | CIFRADO | hex=25416e75a89617ab295c114b2bcc4374451e336a71d1f14fea02b67f8dd2caf5
+4: Sesion finalizada
+4: 
+4: CLIENTE A
+4: Conectado. Esperando al otro cliente...
+4: Firma del interlocutor: VALIDA
+4: MI HUELLA: 7db39010b9ee20c100493d39f051dd9ef45c72a4a12d426345718dd3762112c5
+4: HUELLA REMOTA: 5774e833afe10836877152091de12c61a41adeaf74a3df2ea418f22163760ec6
+4: PKI X509: VALIDA | identidad bob
+4: CHAT LISTO. Escriba un mensaje o /salir
+4: [ENVIADO] 310 bytes | DH local=1ade31b8a42f
+4: [ENVIADO] 310 bytes | DH local=1ade31b8a42f
+4: [RECIBIDO] respuesta_privada_B_923
+4: [RATCHET local] 6983ba8eee4d
+4: [ENVIADO] 309 bytes | DH local=6983ba8eee4d
+4: Conexion terminada. Presione Enter para salir.
+4: 
+4: CLIENTE B
+4: Conectado. Esperando al otro cliente...
+4: Firma del interlocutor: VALIDA
+4: MI HUELLA: 5774e833afe10836877152091de12c61a41adeaf74a3df2ea418f22163760ec6
+4: HUELLA REMOTA: 7db39010b9ee20c100493d39f051dd9ef45c72a4a12d426345718dd3762112c5
+4: PKI X509: VALIDA | identidad alice
+4: CHAT LISTO. Escriba un mensaje o /salir
+4: [RECIBIDO] mensaje_secreto_A_921
+4: [RATCHET local] c8c32dd02c0f
+4: [RECIBIDO] segundo_mensaje_A_922
+4: [RATCHET local] c8c32dd02c0f
+4: [ENVIADO] 312 bytes | DH local=c8c32dd02c0f
+4: [RECIBIDO] tercer_mensaje_A_924
+4: [RATCHET local] 2dd6695e72d9
+4: Conexion terminada. Presione Enter para salir.
+4: 
+4: OK: TCP, firmas, huellas cruzadas, mensajes bidireccionales, servidor sin texto plano en log.
+4: OK: certificado valido para Bob, pero SAN esperado incorrecto: rechazado.
+4/4 Test #4: pki_x509 .........................   Passed    2.58 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   5.92 sec

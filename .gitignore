@@ -1,0 +1,14 @@
+/build*/
+/pki_demo/
+*.key
+*.pem
+*.crt
+*.csr
+*.srl
+*.exe
+*.dll
+*.o
+*.a
+__pycache__/
+.vscode/
+mis_resultados.txt

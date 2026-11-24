@@ -1,0 +1,19 @@
+#include "ratchet.hpp"
+#include <stdexcept>
+#include <limits>
+static Bytes slice(const Bytes& b,size_t a,size_t z){return Bytes(b.begin()+a,b.begin()+z);}
+static Bytes counter(uint32_t n){return {Byte(n>>24),Byte(n>>16),Byte(n>>8),Byte(n)};}
+static uint32_t read_counter(const Bytes& b,size_t i){return (uint32_t(b[i])<<24)|(uint32_t(b[i+1])<<16)|(uint32_t(b[i+2])<<8)|b[i+3];}
+Bytes make_hello(Byte role,const KeyPair& identity,const KeyPair& ephemeral){Bytes body=concat({Bytes{1,role},encode(identity.pub),encode(ephemeral.pub)});return concat({body,sign(identity,body)});}
+Hello parse_hello(const Bytes& b,Byte expected){if(b.size()!=1026||b[0]!=1||b[1]!=expected)throw std::runtime_error("HELLO invalido");Int identity=from_bytes(slice(b,2,258)),ephemeral=from_bytes(slice(b,258,514));if(!valid_public(ephemeral)||!verify(identity,slice(b,0,514),slice(b,514,1026)))throw std::runtime_error("Firma o DH invalido");return {expected,identity,ephemeral,b};}
+std::string fingerprint(const Int& pub){return hex(sha256(encode(pub)));}
+static void replace(Bytes& target,Bytes value){wipe(target);target=std::move(value);}
+static void root_step(Bytes& root,Bytes& chain,const KeyPair& local,const Int& remote){Bytes shared=dh(local,remote),out=hkdf(root,shared,bytes("ChatRatchet-root-v1"),64);replace(root,slice(out,0,32));replace(chain,slice(out,32,64));wipe(shared);wipe(out);}
+Ratchet::Ratchet(Byte role,KeyPair local,const Hello& own,const Hello& peer):local_(std::move(local)),remote_(peer.ephemeral){if(role>1||own.role!=role||peer.role==role||own.ephemeral!=local_.pub)throw std::runtime_error("roles invalidos");session_=sha256(role==0?concat({own.packet,peer.packet}):concat({peer.packet,own.packet}));Bytes shared=dh(local_,remote_),out=hkdf(session_,shared,bytes("ChatRatchet-init-v1"),96);root_=slice(out,0,32);send_=slice(out,role==0?32:64,role==0?64:96);recv_=slice(out,role==0?64:32,role==0?96:64);wipe(shared);wipe(out);if(role==0)rotate_send();}
+Ratchet::~Ratchet(){wipe(root_);wipe(send_);wipe(recv_);local_.priv=0;}
+void Ratchet::rotate_send(){local_.priv=0;local_=keypair();root_step(root_,send_,local_,remote_);ns_=0;}
+std::string Ratchet::public_id()const{return fingerprint(local_.pub).substr(0,12);}
+Bytes Ratchet::encrypt(const Bytes& p){if(p.empty()||p.size()>4096||ns_==std::numeric_limits<uint32_t>::max())throw std::runtime_error("mensaje vacio/largo o contador agotado");Bytes mk=hmac(send_,Bytes{1}),next=hmac(send_,Bytes{2}),nonce=random_bytes(12);Bytes header=concat({Bytes{2},encode(local_.pub),counter(ns_),nonce});Bytes cipher;try{cipher=seal(mk,nonce,concat({session_,header}),p);}catch(...){wipe(mk);wipe(next);throw;}wipe(mk);replace(send_,std::move(next));++ns_;return concat({header,cipher});}
+Bytes Ratchet::decrypt(const Bytes& b){constexpr size_t H=273;if(b.size()<H+17||b.size()>H+16+4096||b[0]!=2)throw std::runtime_error("paquete invalido");Int pub=from_bytes(slice(b,1,257));uint32_t n=read_counter(b,257);bool change=pub!=remote_;if(n!=(change?0:nr_)||n==std::numeric_limits<uint32_t>::max())throw std::runtime_error("contador incorrecto: replay o fuera de orden");Bytes candidate_root,candidate_chain;try{if(change){candidate_root=root_;root_step(candidate_root,candidate_chain,local_,pub);}else candidate_chain=recv_;Bytes mk=hmac(candidate_chain,Bytes{1}),plain;try{plain=open_gcm(mk,slice(b,261,H),concat({session_,slice(b,0,H)}),slice(b,H,b.size()));}catch(...){wipe(mk);throw;}wipe(mk);Bytes next=hmac(candidate_chain,Bytes{2});if(change){ // Commit state ONLY after AEAD succeeds; derive new sending chain first.
+ KeyPair fresh=keypair();Bytes new_send;root_step(candidate_root,new_send,fresh,pub);replace(root_,std::move(candidate_root));replace(send_,std::move(new_send));local_.priv=0;local_=std::move(fresh);remote_=pub;ns_=0;
+ }replace(recv_,std::move(next));nr_=n+1;wipe(candidate_chain);return plain;}catch(...){wipe(candidate_root);wipe(candidate_chain);throw;}}
