@@ -4,8 +4,7 @@ server, client = sys.argv[1:3]
 root=pathlib.Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
     p=pathlib.Path(tmp)/'pki'
-    subprocess.run(['bash',str(root/'scripts/generar_pki.sh'),str(p)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    subprocess.run([sys.executable,str(root/'tests/integration.py'),server,client,str(p)],check=True)
+    subprocess.run(['bash',str(root/'scripts/generar_pki.sh'),str(p)],check=True)    subprocess.run([sys.executable,str(root/'tests/integration.py'),server,client,str(p)],check=True)
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0)); port=str(sock.getsockname()[1])
     procs=[]
