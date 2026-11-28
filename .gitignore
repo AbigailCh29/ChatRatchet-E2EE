@@ -28,3 +28,6 @@ mis_resultados.txt
 *.ils
 *.map
 *.res
+
+__astcache/
+__history/

@@ -1,6 +1,5 @@
 #ifndef MOTOR_CHAT_HPP
 #define MOTOR_CHAT_HPP
-// Win32 anonymous pipes: the VCL executable and the C++ core never share an ABI.
 #include <System.hpp>
 #include <System.SysUtils.hpp>
 #include <Windows.h>
@@ -56,7 +55,7 @@ public:
         if (!ok) { cleanup(); fail(L"No se pudo iniciar el motor",code); }
         CloseHandle(pi.hThread); process_=pi.hProcess;
     }
-    // Called from VCL's timer; bounded work, no blocking reads.
+
     std::vector<std::string> poll() {
         std::vector<std::string> lines;
         if (!output_) return lines;
