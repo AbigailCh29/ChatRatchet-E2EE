@@ -29,4 +29,6 @@ jobs:
             mingw-w64-ucrt-x86_64-python
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build
-      - run: ctest --test-dir build --output-on-failure
+      - run: |
+          export CHATRATCHET_BASH="$(cygpath -m /usr/bin/bash.exe)"
+          ctest --test-dir build --output-on-failure
