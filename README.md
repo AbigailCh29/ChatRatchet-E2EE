@@ -50,8 +50,18 @@ python tests/validar_vcl.py
 ctest --test-dir build-ucrt --output-on-failure
 ```
 
-**Estado comprobado:** el motor se recompiló y las 4 suites pasaron en Linux. La estructura XML y eventos DFM se verificaron estáticamente. No se ejecutó RAD Studio ni Windows en el entorno de generación; por ello la compilación/ejecución VCL y el script Windows requieren validación local. No inventar capturas ni resultados. Ver `docs/RESULTADOS_RADSTUDIO.txt` y `docs/PRUEBAS_VCL.md`.
+## Resultados verificados
 
-## Entrega y Git
+En Windows se compilaron y ejecutaron el servidor y el cliente VCL con RAD Studio 11.3.
+La conversación se probó con dos clientes en la misma laptop, usando 127.0.0.1:5050.
+Las cuatro pruebas del motor pasaron en UCRT64 en 2,91 segundos.
+GitHub Actions completó la compilación y las pruebas del motor en Linux y Windows
+con el commit `1dc62f8`.
 
-El ZIP incluye fuente y documentación, repositorio local y guía de publicación. GitHub/GitLab remoto y commits reales de los dos integrantes están pendientes; ver `docs/GUIA_GIT.md`. El informe APA y video no se incluyen (se proporciona anexo técnico). La configuración de prueba usa claves efímeras y certificados demo; nunca subir archivos privados.
+[Ver ejecución 4 de GitHub Actions](https://github.com/AbigailCh29/ChatRatchet-E2EE/actions/runs/46803427272)
+
+## Repositorio
+
+[ChatRatchet-E2EE en GitHub](https://github.com/AbigailCh29/ChatRatchet-E2EE).
+Consultar `MANUAL_DESPLIEGUE.md` para la instalación, el uso y las pruebas.
+Las claves privadas de demostración se generan localmente.

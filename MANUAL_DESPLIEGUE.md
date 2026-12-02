@@ -44,7 +44,7 @@ El script compila `cliente.exe`, `servidor.exe`, `pruebas.exe`, ejecuta CTest y 
 5. Alternativa de compilación: abrir RAD Studio Command Prompt y ejecutar `scripts\compilar_vcl.cmd` desde la raíz. El script llama MSBuild para ambos proyectos, Win64 / Debug.
 6. Si hay incompatibilidad del formato de proyecto, conservar la fuente: crear en RAD Studio dos proyectos nuevos **C++Builder > VCL Forms Application**, guardarlos en `vcl/Servidor` y `vcl/Cliente` (en una copia de trabajo), retirar la Unit1 inicial, agregar mediante Project > Add to Project las unidades existentes `UnitServidor.cpp` / `UnitCliente.cpp` con sus `.h` y `.dfm`; usar el archivo principal `Servidor.cpp` / `Cliente.cpp` correspondiente, con `USEFORM` y `Application->CreateForm`, y guardar el `.cbproj` generado. Comprobar Win64 y que el formulario principal sea FormServidor o FormCliente. Mantener el directorio `vcl/Comun` para los includes relativos.
 
-No se ha ejecutado el compilador propietario BCC64 en el entorno de elaboración. Estos pasos deben verificarse en el equipo con la instalación 11.3.
+En la laptop se abrió el grupo de proyectos en RAD Studio 11.3, se seleccionó Windows 64-bit y se ejecutaron ambas ventanas con F9. La versión publicada corrige el error de compilación en las funciones actualizar() de UnitServidor.cpp y UnitCliente.cpp mediante asignaciones individuales a cada propiedad Enabled.
 
 ## 4. Primera conversación — autenticación por huellas
 
@@ -55,7 +55,7 @@ No se ha ejecutado el compilador propietario BCC64 en el entorno de elaboración
 5. Enviar varios mensajes seguidos y alternar interlocutores para observar la cadena por mensaje y rotación DH. El botón Enviar queda temporalmente deshabilitado hasta que el motor confirma el envío local (no es confirmación de entrega remota). Máximo 4096 bytes UTF-8 por mensaje, una sola línea.
 6. Pulsar Desconectar. El cierre de un cliente finaliza la sesión para ambos; volver a iniciar el servidor y conectar los dos clientes para otra sesión. La ventana no almacena conversaciones en disco. Los textos del historial quedan en memoria local hasta limpiar la vista o cerrar la aplicación; no garantiza borrado seguro total.
 
-## 5. Dos computadoras
+## 5. Dos computadoras (prueba opcional pendiente)
 
 En una red privada controlada, consultar `ipconfig` en el equipo servidor. Configurar IP de escucha con la IPv4 LAN del equipo (o `0.0.0.0` solo dentro del laboratorio y con firewall restringido). Usar esa IPv4 en ambos clientes, puerto 5050. Autorizar el motor servidor en el firewall solo para la red privada y el puerto correspondiente. No desactivar el firewall ni abrir el puerto a Internet. Comprobar conexión con `Test-NetConnection IP_DEL_SERVIDOR -Port 5050` en PowerShell antes de iniciar la sesión (esta prueba abre una conexión TCP; reiniciar el servidor después, pues acepta dos clientes por sesión).
 
@@ -88,7 +88,7 @@ Desconectar ambos clientes, detener el servidor, activar **DEMO: modificar etiqu
 
 ### Evidencias de interfaz
 
-Seguir `docs/PRUEBAS_VCL.md`, registrar fecha, versión del compilador, resultado, capturas propias y problemas. En el informe no afirmar que la VCL fue probada antes de completar las pruebas en Windows.
+Seguir `docs/PRUEBAS_VCL.md`, registrar fecha, versión del compilador, resultado, capturas propias y problemas. En Windows se probó la conversación local con tres ventanas, la autenticación por huellas y certificados, el rechazo de una identidad incorrecta y el rechazo de un mensaje manipulado.
 
 ## 8. Solución de problemas
 
@@ -107,3 +107,24 @@ Seguir `docs/PRUEBAS_VCL.md`, registrar fecha, versión del compilador, resultad
 ## 9. Repositorio y seguridad
 
 Ver `docs/GUIA_GIT.md` para publicar y hacer contribuciones reales de los integrantes. No incluir binarios, datos sensibles ni llaves privadas. El proyecto es demostrativo; no es un sustituto de protocolos auditados. OpenSSL se usa como apoyo para AES-GCM, RNG, borrado y PKI; la lógica matemática principal está en `src`. El manual original de consola se conserva en `docs/MANUAL_MOTOR_CONSOLA.md` como alternativa de diagnóstico.
+
+## Resultado de la verificación en Windows
+
+Desde MSYS2 UCRT64, en la carpeta del proyecto, ejecutar:
+
+```bash
+CHATRATCHET_BASH="$(cygpath -m /usr/bin/bash.exe)" ctest --test-dir build-ucrt --output-on-failure
+
+```
+
+| Prueba | Resultado local | Tiempo |
+|---|---|---|
+| criptografia | Aprobada | 0,82 s |
+| integracion | Aprobada | 0,25 s |
+| manipulacion_tcp | Aprobada | 0,19 s |
+| pki_x509 | Aprobada | 1,52 s |
+
+CTest registró cuatro pruebas aprobadas en 2,91 segundos de tiempo total.
+La variable CHATRATCHET_BASH indica a Python la ruta del Bash de MSYS2
+para generar los certificados. Con el commit `1dc62f8`, la ejecución 4
+de GitHub Actions completó los trabajos de Linux y Windows.
